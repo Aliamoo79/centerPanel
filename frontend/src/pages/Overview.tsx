@@ -39,7 +39,7 @@ export default function Overview() {
   }) ?? [];
   const attentionWithUsage = [
     ...expired.map((u) => ({ ...u, issue: "منقضی شده", tone: "danger" })),
-    ...lowUsage.filter((u) => !expired.some((item) => item.id === u.id)).map((u) => ({ ...u, issue: "کمتر از ۲۰٪ حجم باقی مانده", tone: "danger" })),
+    ...lowUsage.filter((u) => !expired.some((item) => item.id === u.id)).map((u) => ({ ...u, issue: `باقی‌مانده: ${formatBytes(Math.max(0, u.dataLimitGB * 1024 ** 3 - userUsedBytes(u)))}`, tone: "danger" })),
     ...expiring.filter((u) => !lowUsage.some((item) => item.id === u.id)).map((u) => ({ ...u, issue: `${daysLeft(u.expireAt)} روز مانده`, tone: "warn" })),
   ];
   attention.splice(0, attention.length, ...attentionWithUsage);
