@@ -11,6 +11,7 @@ import { creditsRouter } from "./routes/credits";
 import { requestLogger, notFoundHandler, errorHandler } from "./middleware/observability";
 import { logger } from "./lib/logger";
 import { syncAllUserUsage } from "./services/usage";
+import { startTelegramBackupScheduler } from "./services/telegramBackup";
 
 const app = express();
 app.use(cors());
@@ -46,6 +47,7 @@ process.on("uncaughtException", (err) => {
 const port = Number(process.env.PORT ?? 4000);
 app.listen(port, () => {
   logger.info("startup", `VPN platform API listening on :${port}`);
+  startTelegramBackupScheduler();
 
   const configuredInterval = Number(process.env.USAGE_SYNC_INTERVAL_MS ?? 60_000);
   const intervalMs = Number.isFinite(configuredInterval) ? Math.max(15_000, configuredInterval) : 60_000;

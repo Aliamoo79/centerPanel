@@ -65,6 +65,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
+export interface TelegramBackupSettings {
+  configured: boolean;
+  chatId: string;
+  sendTime: string;
+  enabled: boolean;
+  lastSentAt: string | null;
+  lastError: string | null;
+}
+
 export const api = {
   login: (username: string, password: string) =>
     request<{ token: string; admin: { id: string; username: string } }>("/auth/login", {
@@ -100,6 +109,10 @@ export const api = {
     request<any>(`/users/${id}/servers/${serverId}`, { method: "PATCH", body: JSON.stringify({ enabled }) }),
 
   exportBackup: () => request<any>("/backup/export"),
+  getTelegramBackup: () => request<TelegramBackupSettings>("/backup/telegram"),
+  saveTelegramBackup: (settings: Pick<TelegramBackupSettings, "chatId" | "sendTime" | "enabled"> & { botToken?: string }) =>
+    request<TelegramBackupSettings>("/backup/telegram", { method: "PUT", body: JSON.stringify(settings) }),
+  sendTelegramBackup: () => request<TelegramBackupSettings>("/backup/telegram/send", { method: "POST" }),
   importBackup: (backup: any) =>
     request<{ servers: number; users: number; links: number }>("/backup/import", {
       method: "POST",

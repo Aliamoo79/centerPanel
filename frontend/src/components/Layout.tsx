@@ -8,12 +8,15 @@ const nav = [
   { to: "/users", label: "کاربران", icon: UsersIcon },
   { to: "/logs", label: "لاگ‌ها", icon: LogsIcon },
   { to: "/credits", label: "اعتبار", icon: CreditIcon },
+  { to: "/backup/telegram", label: "بکاپ", icon: BackupIcon },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const logout = () => { clearToken(); navigate("/login"); };
-  const visibleNav = getRole() === "SELLER" ? nav.filter((item) => item.to !== "/servers") : nav;
+  const visibleNav = getRole() === "SELLER"
+    ? nav.filter((item) => item.to !== "/servers" && item.to !== "/backup/telegram")
+    : nav;
 
   return (
     <div className="min-h-screen flex bg-ink text-white">
@@ -80,4 +83,5 @@ function ServerIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" f
 function UsersIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="6.5" cy="6" r="2.5" stroke="currentColor" strokeWidth="1.5"/><path d="M2 15c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="13" cy="5.5" r="2" stroke="currentColor" strokeWidth="1.3"/><path d="M11.5 9.2c1.9.2 3.5 1.6 3.5 3.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>; }
 function LogsIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3.5h12M3 7.5h9M3 11.5h12M3 15.5h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>; }
 function CreditIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5"/><path d="M9 5.5v7M11.5 7.2c-.5-.5-1.2-.8-2.3-.8-1.2 0-2 .6-2 1.4 0 2.1 4.3.9 4.3 3 0 .8-.8 1.5-2.2 1.5-1 0-1.8-.3-2.4-.9" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round"/></svg>; }
+function BackupIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 8h12v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Zm0 0 2-4h8l2 4M7 11h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>; }
 function LogoutIcon() { return <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M11 12l4-3-4-3M15 9H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>; }
