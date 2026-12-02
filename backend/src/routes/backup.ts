@@ -4,6 +4,8 @@ import { prisma } from "../db";
 import { requireAdmin, AuthedRequest } from "../middleware/auth";
 import { asyncHandler } from "../lib/asyncHandler";
 import { logger } from "../lib/logger";
+import { exportBackup } from "../services/backup";
+import { getTelegramBackupSettings, saveTelegramBackupSettings, sendTelegramBackupNow } from "../services/telegramBackup";
 
 export const backupRouter = Router();
 backupRouter.use(requireAdmin);
@@ -58,16 +60,33 @@ const backupSchema = z.object({
   }),
 });
 
+const telegramSettingsSchema = z.object({
+  botToken: z.string().trim().regex(/^\d{1,20}:[A-Za-z0-9_-]{20,128}$/).optional(),
+  chatId: z.string().trim().regex(/^[1-9]\d{0,15}$/),
+  sendTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+  enabled: z.boolean(),
+});
+
+backupRouter.get("/telegram", asyncHandler(async (_req, res) => {
+  res.json(await getTelegramBackupSettings());
+}));
+
+backupRouter.put("/telegram", asyncHandler(async (req, res) => {
+  const parsed = telegramSettingsSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "توکن بات، شناسه عددی چت خصوصی و ساعت ارسال را بررسی کنید." });
+  res.json(await saveTelegramBackupSettings(parsed.data));
+}));
+
+backupRouter.post("/telegram/send", asyncHandler(async (_req, res) => {
+  res.json(await sendTelegramBackupNow());
+}));
+
 backupRouter.get(
   "/export",
   asyncHandler(async (_req, res) => {
-    const [servers, users, links] = await Promise.all([
-      prisma.server.findMany({ orderBy: { createdAt: "asc" } }),
-      prisma.user.findMany({ orderBy: { createdAt: "asc" } }),
-      prisma.userServerLink.findMany(),
-    ]);
-    res.setHeader("Content-Disposition", `attachment; filename="vpn-center-backup-${new Date().toISOString().slice(0, 10)}.json"`);
-    res.json({ format: "vpn-center-backup", version: 1, exportedAt: new Date().toISOString(), data: { servers, users, links } });
+    const backup = await exportBackup();
+    res.setHeader("Content-Disposition", `attachment; filename="vpn-center-backup-${backup.exportedAt.slice(0, 10)}.json"`);
+    res.json(backup);
   })
 );
 

@@ -94,3 +94,16 @@ model Admin {
   passwordHash String
   createdAt    DateTime @default(now())
 }
+
+model TelegramBackupSettings {
+  id               Int       @id
+  encryptedToken   String
+  chatId           String
+  sendTime         String
+  enabled          Boolean   @default(false)
+  connectionId     String
+  lastAttemptAt    DateTime?
+  lastScheduledDay String?
+  lastSentAt       DateTime?
+  lastError        String?
+}
