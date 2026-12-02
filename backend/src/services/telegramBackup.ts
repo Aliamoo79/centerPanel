@@ -8,6 +8,7 @@ import { exportBackup } from "./backup";
 const settingsId = 1;
 const retryIntervalMs = 10 * 60_000;
 const checkIntervalMs = 60_000;
+const creditNumber = new Intl.NumberFormat("fa-IR");
 const tehranClock = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Tehran",
   year: "numeric",
@@ -123,6 +124,7 @@ async function sendBackup(settings: TelegramBackupSettings, scheduledDay?: strin
     const form = new FormData();
     form.set("chat_id", settings.chatId);
     form.set("document", document, `vpn-center-backup-${day}.json`);
+    form.set("caption", `ماندهٔ اعتبار فروشنده ${creditNumber.format(backup.data.creditBalance)} هزار تومان است.`);
 
     await telegramRequest(token, "sendDocument", form);
     await prisma.telegramBackupSettings.updateMany({
